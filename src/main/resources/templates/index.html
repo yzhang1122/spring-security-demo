@@ -1,10 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Hello Security</title>
 </head>
 <body>
-<h1>Hello Spring Security </h1>
+<h1>Hello Spring Security</h1>
+
+<p th:unless="${user}">You are not logged in. <a th:href="@{/login}">Log in</a></p>
+
+<div th:if="${user}">
+    <p>Logged in as <strong th:text="${user.name}">user</strong> with these authorities:</p>
+    <ul>
+        <li th:each="authority : ${user.authorities}" th:text="${authority.authority}">ROLE_USER</li>
+    </ul>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</div>
+
+<p><a th:href="@{/admin}">Admin page</a> (admin role, password and one-time token)</p>
 </body>
 </html>

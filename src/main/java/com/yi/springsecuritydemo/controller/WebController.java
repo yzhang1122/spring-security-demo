@@ -1,26 +1,24 @@
 package com.yi.springsecuritydemo.controller;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 
-import java.security.Principal;
-import java.util.Map;
-
-@RestController
+@Controller
 public class WebController {
 
-    private Authentication authentication;
-    private JwtAuthenticationToken jwtAuthenticationToken;
-
-    @GetMapping(value = "/time", produces = "application/json")
-    public String currentTime(Principal principal) {
-        return "ZonedDfffateTime.now()";
+    @GetMapping("/")
+    public String index(@Nullable Authentication authentication, Model model) {
+        model.addAttribute("user", authentication);
+        return "index";
     }
 
-    @GetMapping(value = "/secret", produces = "application/json")
-    public String currentSecfretTime() {
-        return "ZonedDatfdsfdseTifffme.now()";
+    @GetMapping("/admin")
+    public String admin(Authentication authentication, Model model) {
+        model.addAttribute("user", authentication);
+        return "admin";
     }
+
 }

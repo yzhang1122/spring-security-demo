@@ -1,41 +1,34 @@
+// The agent needs JDK 25 and Maven 3.6.3+ on its PATH.
 pipeline {
     agent any
-    
-    parameters {
-        booleanParam(defaultValue: false, description: "Enable service?", name: "myBoolean")
-        string(defaultValue: "Test", description: "which env to deploy?", name: "deployEnv")
-        choice(choices: ["E2E", "QA", "PROD", "Test"], description: "which env to deploy?", name: "deploySelect")
-    }
 
-    environment {
-        def myString = "Hello World"
-        def myNumber = 10
-        def myBoolean = true
+    options {
+        timeout(time: 15, unit: "MINUTES")
+        disableConcurrentBuilds()
     }
 
     stages {
         stage("Build") {
             steps {
-            echo "booleanParam is set to: ${params.myBoolean}"
-            echo "stringParam is set to: ${params.deployEnv}"
-            echo "stringParam is set to: ${params.deploySelect}"
-                sh "mvn clean install"
+                sh "mvn -B clean compile"
             }
         }
 
         stage("Test") {
             steps {
-                echo "myString: ${myString}"
-                echo "myNumber: ${myNumber}"
-                echo "myBoolean: ${myBoolean}"
-                echo "Running build with number: ${env.BUILD_NUMBER}"
-                sh "mvn test"
+                sh "mvn -B test"
+            }
+            post {
+                always {
+                    junit "target/surefire-reports/*.xml"
+                }
             }
         }
 
-        stage("Complete") {
+        stage("Package") {
             steps {
-                echo "Job Complete test"
+                sh "mvn -B package -DskipTests"
+                archiveArtifacts artifacts: "target/*.jar", fingerprint: true
             }
         }
     }
